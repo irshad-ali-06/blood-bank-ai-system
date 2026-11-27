@@ -1,0 +1,59 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+backend/.venv/
+*.egg-info/
+dist/
+build/
+.eggs/
+*.pkl
+*.joblib
+
+# Keep required ML model artifacts tracked
+!ml/artifacts/blood_model.pkl
+!ml/artifacts/model_metrics.json
+
+# Database
+database/*.db
+database/*.sqlite3
+*.db
+*.sqlite3
+
+# Environment
+.env
+*.env.local
+*.env.production
+
+# Node / Frontend
+node_modules/
+frontend/dist/
+frontend/.vite/
+*.tsbuildinfo
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Logs
+*.log
+logs/
+
+# Cache
+.cache/
+.pytest_cache/
+.mypy_cache/
+htmlcov/
+.coverage

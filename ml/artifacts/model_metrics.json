@@ -1,0 +1,14 @@
+{
+  "mae": 2.3816,
+  "r2": 0.9684,
+  "test_samples": 845,
+  "feature_columns": [
+    "hospital_name",
+    "blood_group",
+    "day_of_week",
+    "avg_last_7_days"
+  ],
+  "target_column": "units_needed_next_7_days",
+  "model": "RandomForestRegressor",
+  "train_ratio": 0.8
+}

@@ -1,0 +1,31 @@
+{
+  "hospitals": [
+    {
+      "name": "City General Hospital",
+      "inventory": {
+        "O+": 45,
+        "B+": 8,
+        "A+": 32,
+        "O-": 3
+      }
+    },
+    {
+      "name": "Sunrise Blood Center",
+      "inventory": {
+        "O+": 12,
+        "B+": 55,
+        "A+": 6,
+        "O-": 28
+      }
+    },
+    {
+      "name": "Apex Care Hospital",
+      "inventory": {
+        "O+": 20,
+        "B+": 15,
+        "A+": 50,
+        "O-": 4
+      }
+    }
+  ]
+}
