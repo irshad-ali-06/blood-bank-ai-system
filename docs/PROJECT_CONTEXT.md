@@ -57,6 +57,7 @@
 - ✅ Redistribution Fix: Fixed `get_avg_last_7_days` to read historical `avg_last_7_days` from `data/blood_demand_data.csv` (instead of `stock / 7`), enforced donor surplus safety buffer & sequential donor capacity tracking in `redistribution_service.py`, made `approve_transfer` atomic, and updated `Recommendations.tsx` + `App.tsx` to distinguish eligible transfers, shortage-with-no-donor warnings, and balanced states while refreshing recommendations after stock edits or transfers.
 - ✅ Deployment Audit: Updated `render.yaml` (added `PYTHON_VERSION=3.11.9`, `healthCheckPath: /api/health`, `python ml/train_model.py` in `buildCommand`, `npm ci`, and `VITE_API_BASE_URL=""`), made `CORS_ORIGINS` and artifact/data paths configurable via env vars, guarded `/api/*` 404s and SPA path resolution in `main.py`, and updated `.env.example`, `.gitignore`, and `README.md`.
 - ✅ Final Pre-Deploy Readiness Check: Confirmed running servers (`:5173`, `:8000`) healthy, `npm run build` (`tsc && vite build`) passing, isolated backend/redistribution tests passing, `.gitignore` excluding `.venv/`, `backend/.venv/`, `node_modules/`, `.env`, `__pycache__/`, `*.db`, `frontend/dist/` while preserving `data/blood_demand_data.csv`, `ml/artifacts/blood_model.pkl`, and `ml/artifacts/model_metrics.json`. Status: READY.
+- ✅ Render Free Preparation: Updated `render.yaml` (`plan: free`, removed paid `disk:`, `DATABASE_URL=sqlite:///./database/blood_inventory.db`, only trains model if artifact missing) and documented ephemeral SQLite behavior on Render Free in `README.md`.
 
 ---
 

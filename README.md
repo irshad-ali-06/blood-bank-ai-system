@@ -231,43 +231,41 @@ Net Gap = Current Stock − Predicted 7-Day Demand
 
 ---
 
-## Deployment (Render)
+## Deployment (Render — Free Web Service)
 
-### `render.yaml` (Single-App Deployment)
+### `render.yaml` (Single Free Web Service Deployment)
 
-The repository includes a ready-to-use `render.yaml` Blueprint that installs backend dependencies, trains and saves `ml/artifacts/blood_model.pkl` during build (matching the deployed `scikit-learn` version), builds the React frontend (`frontend/dist`), and serves both via FastAPI:
+The repository includes a `render.yaml` Blueprint configured for **one Render Free Web Service**, where FastAPI serves both `/api/*` endpoints and the React production build (`frontend/dist`) under the same domain:
 
 ```yaml
 services:
   - type: web
     name: blood-inventory-ai
     runtime: python
+    plan: free
     healthCheckPath: /api/health
     buildCommand: |
       pip install --no-cache-dir -r backend/requirements.txt
-      python ml/train_model.py
+      if [ ! -f ml/artifacts/blood_model.pkl ]; then python ml/train_model.py; fi
       if ! command -v node >/dev/null 2>&1; then
         curl -fsSL https://nodejs.org/dist/v20.18.0/node-v20.18.0-linux-x64.tar.gz | tar -xz -C /tmp/
         export PATH="/tmp/node-v20.18.0-linux-x64/bin:$PATH"
       fi
       cd frontend && npm ci && VITE_API_BASE_URL="" npm run build
     startCommand: python -m uvicorn backend.app.main:app --host 0.0.0.0 --port $PORT
-    disk:
-      name: blood-db
-      mountPath: /opt/render/project/src/database
-      sizeGB: 1
     envVars:
       - key: PYTHON_VERSION
         value: "3.11.9"
       - key: DATABASE_URL
-        value: sqlite:////opt/render/project/src/database/blood_inventory.db
+        value: sqlite:///./database/blood_inventory.db
       - key: PYTHONUNBUFFERED
         value: "1"
 ```
 
-### Deployment Notes
-- **ML Model:** `ml/artifacts/blood_model.pkl` and `ml/artifacts/model_metrics.json` are tracked in Git (`!` exceptions in `.gitignore`) and also refreshed during Render's `buildCommand` via `python ml/train_model.py` from `data/blood_demand_data.csv` (which MUST be committed to GitHub).
-- **Persistent Storage:** Render Persistent Disks (`disk:` mounted at `/opt/render/project/src/database`) keep `blood_inventory.db` across restarts/deploys, and require a paid Render Web Service plan (e.g., Starter). On Render's Free tier (no persistent disk support), remove the `disk:` section; SQLite will re-seed from `data/initial_inventory.json` on spin-up.
+### Render Free Deployment Notes
+- **Same-Domain Serving:** `VITE_API_BASE_URL` is set to `""` during the Vite build so React calls relative `/api/*` routes on the same Render domain, and FastAPI serves `frontend/dist/index.html` with SPA fallback (while returning JSON `404` for unknown `/api/*` paths).
+- **ML Model:** `ml/artifacts/blood_model.pkl` and `ml/artifacts/model_metrics.json` are tracked in Git (`!` exceptions in `.gitignore`) and loaded once at startup without unnecessary retraining.
+- **Ephemeral SQLite Storage Warning:** Render's **Free** plan uses an **ephemeral filesystem** (persistent disks are not available on the Free tier). Any stock edits or approved transfers saved to SQLite will be lost when the Render service sleeps, restarts, or redeploys, at which point the app cleanly recreates and re-seeds demo inventory from `data/initial_inventory.json`.
 - **Never commit:** `.env`, `*.db`, `node_modules/`, `backend/.venv/`, `.venv/`, `__pycache__/`, `frontend/dist/`.
 
 ---
